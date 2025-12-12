@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="af">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Luc se Spasie – Journal</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="main-page">
+    <!-- NAVBAR -->
+    <header class="navbar">
+      <div class="nav-inner">
+        <div class="logo">
+          <div class="logo-mark">
+            <div class="logo-mark-inner">
+              <span class="logo-initials">LB</span>
+            </div>
+          </div>
+          <div class="logo-text">
+            <div class="logo-name">Luc Burke</div>
+            <div class="logo-tagline">Befokte Mamma • Bonatuurlike Mens</div>
+          </div>
+        </div>
+        <div class="nav-links">
+          <a href="index.html" class="nav-link">Brief</a>
+          <a href="journal.html" class="nav-link nav-link-active">Journal</a>
+          <a href="photos.html" class="nav-link">Foto's</a>
+          <a href="resources.html" class="nav-link">Hulpbronne</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="container" style="padding-bottom:40px;">
+      <section class="section">
+        <div class="section-header">
+          <div class="hero-kicker">Skryf-plek</div>
+          <h1 class="section-title">Luc se Journal</h1>
+          <p class="section-sub">
+            Hierdie is jou plek om rou, eerlik en onopgeruim te skryf.
+            Geen grammatika, geen oordeel, geen “ek moet sterk wees” nie –
+            net jy wat sê hoe dit <em>regtig</em> gaan.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-inner">
+            <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;">
+              <div class="hero-kicker" style="margin-bottom:2px;">Vandag</div>
+              <div id="journal-date" style="font-size:0.9rem;color:#fef9ff;">
+                <!-- Datum word via JS ingevul -->
+              </div>
+              <div style="font-size:0.78rem;color:#9e97c8;max-width:32rem;">
+                Skryf soos jy wil – punte, vloekwoorde, halwe sinne – dis alles welkom.
+                Niemand hoef dit ooit te lees behalwe jy nie.
+              </div>
+            </div>
+
+            <div id="journal-container" style="position:relative;">
+              <textarea
+                id="journal-textarea"
+                placeholder="Begin net: 'Vandag voel ek...' en sien waarheen dit gaan."
+                style="
+                  width:100%;
+                  min-height:180px;
+                  max-height:360px;
+                  resize:vertical;
+                  border-radius:12px;
+                  border:1px solid rgba(242,211,255,0.6);
+                  background:linear-gradient(135deg,rgba(12,6,28,0.96),rgba(5,3,14,0.98));
+                  color:#faf6ff;
+                  font-size:0.9rem;
+                  padding:10px 12px;
+                  box-shadow:0 10px 26px rgba(0,0,0,0.85);
+                  outline:none;
+                "
+              ></textarea>
+            </div>
+
+            <div class="journal-actions-wrapper" style="margin-top:20px;">
+              <div class="journal-actions-title">As jy klaar geskryf het</div>
+              <div class="journal-actions-buttons">
+                <button type="button" class="btn btn-ghost" id="journal-print-btn">
+                  🖨️ Print
+                </button>
+                <button type="button" class="btn btn-ghost" id="journal-export-btn">
+                  💾 Export (.txt)
+                </button>
+                <button type="button" class="btn-fire" id="journal-burn-btn">
+                  🔥 Brand hierdie nota
+                </button>
+              </div>
+              <p class="journal-actions-note">
+                <strong>Print</strong> – vir as jy dit fisies wil bêre.
+                <br />
+                <strong>Export</strong> – stoor dit as ’n lêertjie op jou foon of rekenaar.
+                <br />
+                <strong>Brand</strong> – dramatiese afskeid: die woorde brand weg en jy begin weer
+                met ’n skoon bladsy.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div class="footer-inner">
+        <div>Jou woorde is veilig hier – hulle maak jou nie minder nie.</div>
+        <div class="footer-tag">Lucille Burke • Befokte Mamma • Bonatuurlike Mens.</div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- FLOATING HOME BUTTON -->
+  <a href="index.html" class="floating-home-btn" aria-label="Terug na hoofblad">
+    <div class="floating-home-btn-inner">
+      <span class="floating-home-icon">🏠</span>
+    </div>
+  </a>
+
+  <script>
+    // Stel datum bo-aan
+    function setJournalDate() {
+      const el = document.getElementById('journal-date');
+      if (!el) return;
+      const now = new Date();
+      const opts = { year: 'numeric', month: 'long', day: 'numeric' };
+      const formatted = now.toLocaleDateString('af-ZA', opts);
+      el.textContent = formatted;
+    }
+
+    // Print
+    function handlePrint() {
+      window.print();
+    }
+
+    // Export as .txt
+    function handleExport() {
+      const textarea = document.getElementById('journal-textarea');
+      if (!textarea) return;
+      const text = textarea.value.trim();
+      if (!text) {
+        alert('Skryf eers iets voor jy dit export 😊');
+        return;
+      }
+
+      const dateEl = document.getElementById('journal-date');
+      const dateText = dateEl ? dateEl.textContent.trim() : '';
+      const fullText = (dateText ? 'Datum: ' + dateText + '\n\n' : '') + text;
+
+      const blob = new Blob([fullText], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const filename = 'luc-journal-' + yyyy + '-' + mm + '-' + dd + '.txt';
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Dramatic Burn
+    function handleBurn() {
+      const textarea = document.getElementById('journal-textarea');
+      const container = document.getElementById('journal-container');
+      if (!textarea || !container) return;
+
+      const text = textarea.value.trim();
+      if (!text) {
+        alert('Daar is niks om te brand nie 😅');
+        return;
+      }
+
+      const overlay = document.createElement('div');
+      overlay.className = 'burn';
+      overlay.textContent = text;
+      overlay.style.position = 'absolute';
+      overlay.style.inset = '0';
+      overlay.style.padding = '10px 12px';
+      overlay.style.borderRadius = '12px';
+      overlay.style.background = 'transparent';
+      overlay.style.whiteSpace = 'pre-wrap';
+      overlay.style.pointerEvents = 'none';
+      overlay.style.fontSize = '0.9rem';
+
+      container.appendChild(overlay);
+      textarea.value = '';
+
+      overlay.addEventListener('animationend', function () {
+        container.removeChild(overlay);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      setJournalDate();
+
+      const printBtn = document.getElementById('journal-print-btn');
+      const exportBtn = document.getElementById('journal-export-btn');
+      const burnBtn = document.getElementById('journal-burn-btn');
+
+      if (printBtn) printBtn.addEventListener('click', handlePrint);
+      if (exportBtn) exportBtn.addEventListener('click', handleExport);
+      if (burnBtn) burnBtn.addEventListener('click', handleBurn);
+    });
+  </script>
+</body>
+</html>

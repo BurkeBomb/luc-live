@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="af">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Luc se Spasie – Foto's</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="main-page">
+    <!-- NAVBAR -->
+    <header class="navbar">
+      <div class="nav-inner">
+        <div class="logo">
+          <div class="logo-mark">
+            <div class="logo-mark-inner">
+              <span class="logo-initials">LB</span>
+            </div>
+          </div>
+          <div class="logo-text">
+            <div class="logo-name">Luc Burke</div>
+            <div class="logo-tagline">Befokte Mamma • Bonatuurlike Mens</div>
+          </div>
+        </div>
+        <div class="nav-links">
+          <a href="index.html" class="nav-link">Brief</a>
+          <a href="journal.html" class="nav-link">Journal</a>
+          <a href="photos.html" class="nav-link nav-link-active">Foto's</a>
+          <a href="resources.html" class="nav-link">Hulpbronne</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="container" style="padding-bottom:40px;">
+      <section class="section">
+        <div class="section-header">
+          <div class="hero-kicker">Herinneringe</div>
+          <h1 class="section-title">Luc se Foto-muur</h1>
+          <p class="section-sub">
+            Hier kan jy jou eie klein kollage bou – selfies, kinders, view uit die kar, enigiets
+            wat jou laat onthou: <em>ek het al baie mooi oomblikke oorleef ook</em>.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-inner">
+            <div style="margin-bottom:16px;">
+              <div style="font-size:0.9rem;font-weight:600;margin-bottom:8px;">
+                Nuwe foto bysit
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px;max-width:420px;">
+                <input
+                  type="file"
+                  id="photo-input"
+                  accept="image/*"
+                  style="font-size:0.82rem;color:#faf6ff;"
+                />
+                <input
+                  type="text"
+                  id="photo-caption"
+                  placeholder="Kort beskrywing – bv. 'Ek & kids', 'My stil oggend', ens."
+                  style="
+                    width:100%;
+                    border-radius:999px;
+                    border:1px solid rgba(242,211,255,0.6);
+                    background:linear-gradient(135deg,rgba(12,6,28,0.96),rgba(5,3,14,0.98));
+                    color:#faf6ff;
+                    font-size:0.82rem;
+                    padding:8px 12px;
+                    outline:none;
+                  "
+                />
+                <button type="button" class="btn btn-primary" id="photo-add-btn" style="align-self:flex-start;">
+                  ➕ Voeg foto by
+                </button>
+                <p style="font-size:0.78rem;color:#9e97c8;max-width:26rem;">
+                  Foto’s bly op hierdie toestel (local storage) – dis nie gepubliseer of ge-upload
+                  na ’n server nie. Jy kan dit sien soveel jy wil.
+                </p>
+              </div>
+            </div>
+
+            <hr style="border:none;border-top:1px solid rgba(255,255,255,0.12);margin:14px 0 16px;" />
+
+            <div style="font-size:0.9rem;font-weight:600;margin-bottom:10px;">
+              Jou muur
+            </div>
+
+            <div id="photo-grid" class="photo-grid">
+              <!-- Foto tiles kom hier via JS -->
+            </div>
+
+            <p style="font-size:0.78rem;color:#9e97c8;margin-top:12px;">
+              Tip: Jy kan verskillende tye in jou lewe hier “pin” – happy moments, oorlewings-momente,
+              klein victories. Dis jou visuele dagboek.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div class="footer-inner">
+        <div>Elke foto is bewys dat jy al lig gekry het, al was daar donker.</div>
+        <div class="footer-tag">Lucille Burke • Befokte Mamma • Bonatuurlike Mens.</div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- FLOATING HOME BUTTON -->
+  <a href="index.html" class="floating-home-btn" aria-label="Terug na hoofblad">
+    <div class="floating-home-btn-inner">
+      <span class="floating-home-icon">🏠</span>
+    </div>
+  </a>
+
+  <script>
+    const STORAGE_KEY = 'lucPhotos';
+
+    function loadPhotos() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        return parsed;
+      } catch (e) {
+        console.error('Error loading photos', e);
+        return [];
+      }
+    }
+
+    function savePhotos(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {
+        console.error('Error saving photos', e);
+      }
+    }
+
+    function renderPhotos() {
+      const grid = document.getElementById('photo-grid');
+      if (!grid) return;
+      const photos = loadPhotos();
+      grid.innerHTML = '';
+
+      if (!photos.length) {
+        const p = document.createElement('p');
+        p.style.fontSize = '0.82rem';
+        p.style.color = '#9e97c8';
+        p.textContent = 'Nog geen foto’s nie – begin met een klein oomblik wat vir jou mooi was.';
+        grid.appendChild(p);
+        return;
+      }
+
+      photos.forEach((p) => {
+        const tile = document.createElement('div');
+        tile.className = 'photo-tile';
+
+        const img = document.createElement('img');
+        img.className = 'photo-img';
+        img.src = p.dataUrl;
+        img.alt = p.caption || 'Foto';
+
+        const label = document.createElement('div');
+        label.className = 'photo-tile-label';
+        label.textContent = p.caption || 'Ongetitel';
+
+        tile.appendChild(img);
+        tile.appendChild(label);
+        grid.appendChild(tile);
+      });
+    }
+
+    function handleAddPhoto() {
+      const fileInput = document.getElementById('photo-input');
+      const captionInput = document.getElementById('photo-caption');
+
+      if (!fileInput || !captionInput) return;
+
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) {
+        alert('Kies eers ’n foto 😊');
+        return;
+      }
+
+      const caption = captionInput.value.trim();
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const dataUrl = e.target.result;
+        if (!dataUrl) return;
+
+        const photos = loadPhotos();
+        photos.unshift({
+          dataUrl,
+          caption,
+          createdAt: new Date().toISOString(),
+        });
+        savePhotos(photos);
+        renderPhotos();
+
+        fileInput.value = '';
+        captionInput.value = '';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      renderPhotos();
+      const addBtn = document.getElementById('photo-add-btn');
+      if (addBtn) addBtn.addEventListener('click', handleAddPhoto);
+    });
+  </script>
+</body>
+</html>
